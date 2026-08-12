@@ -183,18 +183,23 @@ export const FloatingAIChatbot: React.FC<FloatingAIChatbotProps> = ({ isOpen, on
 
       {/* Action Footer Bar */}
       <div className="p-3 bg-slate-950 border-t border-slate-800 flex items-center space-x-2">
+        <label htmlFor="chatbot-input" className="sr-only">Ask AI medical question or search doctor</label>
         <input
+          id="chatbot-input"
+          name="chatQuery"
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
           placeholder="Ask medical question or search doctor..."
+          aria-label="Ask medical question or search doctor"
           className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
         />
 
         <button
           onClick={() => handleSend()}
           disabled={!input.trim() || isLoading}
+          aria-label="Send Message to AI Assistant"
           className="p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 disabled:opacity-40 transition-colors cursor-pointer"
         >
           <Send className="w-4 h-4" />

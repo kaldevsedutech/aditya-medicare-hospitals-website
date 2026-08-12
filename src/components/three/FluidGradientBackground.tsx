@@ -18,7 +18,7 @@ export const FluidGradientBackground: React.FC = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     container.appendChild(renderer.domElement);
 
-    // 3. Subdued Clean Ambient Shader Material (Significantly reduced liquid distortion)
+    // 3. Subdued Clean Ambient Shader Material
     const material = new THREE.ShaderMaterial({
       uniforms: {
         u_time: { value: 0 },
@@ -39,11 +39,9 @@ export const FluidGradientBackground: React.FC = () => {
         void main() {
           vec2 st = gl_FragCoord.xy / u_resolution.xy;
 
-          // Extremely subtle time pulse (no heavy liquid warp)
           float t = u_time * 0.03;
           float radialGlow = length(st - vec2(0.5, 0.4));
 
-          // Subdued Dark Hospital Palette
           vec3 colorBase = vec3(0.015, 0.045, 0.095); // Deep Dark Slate #040c18
           vec3 colorCyan = vec3(0.008, 0.28, 0.45);   // Soft Deep Cyan
           vec3 colorTeal = vec3(0.02, 0.22, 0.25);    // Soft Dark Teal
@@ -62,13 +60,13 @@ export const FluidGradientBackground: React.FC = () => {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    // 4. Animation Loop
+    // 4. Animation Loop using performance.now() to avoid THREE.Clock deprecation warning
     let animationFrameId: number;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      material.uniforms.u_time.value = clock.getElapsedTime();
+      material.uniforms.u_time.value = (performance.now() - startTime) / 1000;
       renderer.render(scene, camera);
     };
 

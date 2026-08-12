@@ -21,7 +21,7 @@ export const BackgroundHospitalLogo: React.FC = () => {
           maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 45%, rgba(0,0,0,0.2) 80%, rgba(0,0,0,0) 95%)',
           WebkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 45%, rgba(0,0,0,0.2) 80%, rgba(0,0,0,0) 95%)',
         }}
-        className="relative w-[650px] h-[650px] sm:w-[850px] sm:h-[850px] md:w-[1000px] md:h-[1000px] lg:w-[1150px] lg:h-[1150px] mix-blend-screen transition-all"
+        className="relative w-[320px] h-[320px] sm:w-[650px] sm:h-[650px] md:w-[850px] md:h-[850px] lg:w-[1050px] lg:h-[1050px] mix-blend-screen transition-all"
       >
         <img
           src="/resources/hospital_logos_and_media/Aditya_Medicare_Hospital_Logo.png"

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="#EEF2F7"/>
+  <circle cx="100" cy="80" r="35" fill="#C4D7F5"/>
+  <path d="M50 175 C50 135 150 135 150 175" fill="#C4D7F5"/>
+  <text x="100" y="195" text-anchor="middle" fill="#8DAEDC" font-family="sans-serif" font-size="10" font-weight="600">Doctor Photo</text>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "Aditya Medicare Hospitals",
+  "description": "Next-Gen 3D & Interactive Healthcare Experience for Aditya Medicare Hospitals, Guntur. Featuring 3D Medical Visualizations, Interactive Care Journey, Centers of Excellence, Doctor Finder, and AI Health Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

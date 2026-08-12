@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aditya Medicare Hospitals | Advanced 3D Healthcare Guntur</title>
+    <script>
+      (function() {
+        function isExtErr(e) {
+          if (!e) return false;
+          var str = '';
+          try {
+            str = typeof e === 'string' ? e : (e.message || e.reason || e.stack || JSON.stringify(e) || '');
+          } catch(x) { str = String(e); }
+          str = str.toLowerCase();
+          return str.indexOf('metamask') !== -1 ||
+                 str.indexOf('ethereum') !== -1 ||
+                 str.indexOf('failed to connect') !== -1 ||
+                 str.indexOf('user rejected') !== -1 ||
+                 str.indexOf('web3') !== -1 ||
+                 str.indexOf('wallet') !== -1;
+        }
+        window.addEventListener('unhandledrejection', function(event) {
+          if (isExtErr(event.reason)) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+          }
+        }, true);
+        window.addEventListener('error', function(event) {
+          if (isExtErr(event.error) || isExtErr(event.message)) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

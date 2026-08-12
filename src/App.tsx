@@ -1,33 +1,35 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
-import gsap from 'gsap';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { Navbar } from './components/layout/Navbar';
 import { FloatingSideRail } from './components/layout/FloatingSideRail';
 import { FloatingAIChatbot } from './components/layout/FloatingAIChatbot';
 import { AppointmentModal } from './components/ui/AppointmentModal';
 import { PageTransitionLoader } from './components/layout/PageTransitionLoader';
-import { NeuralNetworkBackground } from './components/three/NeuralNetworkBackground';
-import { FloatingMedicalParticles } from './components/three/FloatingMedicalParticles';
-import { FluidGradientBackground } from './components/three/FluidGradientBackground';
-import { WebGLDisplacementTransition } from './components/three/WebGLDisplacementTransition';
 import { GlobalCursorSpotlight } from './components/ui/GlobalCursorSpotlight';
 import { GlobalMagneticButtons } from './components/ui/GlobalMagneticButtons';
 import { WhatsAppContactButton } from './components/common/WhatsAppContactButton';
 import { BackgroundHospitalLogo } from './components/common/BackgroundHospitalLogo';
-import { MovingDNABackground } from './components/three/MovingDNABackground';
 import { Footer } from './components/layout/Footer';
 import { FullViewSkeleton } from './components/ui/SkeletonLoader';
 import { useGSAPBreathe } from './hooks/useGSAPBreathe';
 import { useLenis } from './hooks/useLenis';
 
 import { HomeView } from './views/HomeView';
-import { AboutView } from './views/AboutView';
-import { HealthCardView } from './views/HealthCardView';
-import { DepartmentsView } from './views/DepartmentsView';
-import { DoctorsView } from './views/DoctorsView';
-import { TechnologyView } from './views/TechnologyView';
-import { PatientResourcesView } from './views/PatientResourcesView';
-import { ContactView } from './views/ContactView';
+
+// Lazy-load secondary views & heavy 3D background elements for instant initial page load
+const AboutView = lazy(() => import('./views/AboutView').then(m => ({ default: m.AboutView })));
+const HealthCardView = lazy(() => import('./views/HealthCardView').then(m => ({ default: m.HealthCardView })));
+const DepartmentsView = lazy(() => import('./views/DepartmentsView').then(m => ({ default: m.DepartmentsView })));
+const DoctorsView = lazy(() => import('./views/DoctorsView').then(m => ({ default: m.DoctorsView })));
+const TechnologyView = lazy(() => import('./views/TechnologyView').then(m => ({ default: m.TechnologyView })));
+const PatientResourcesView = lazy(() => import('./views/PatientResourcesView').then(m => ({ default: m.PatientResourcesView })));
+const ContactView = lazy(() => import('./views/ContactView').then(m => ({ default: m.ContactView })));
+
+const NeuralNetworkBackground = lazy(() => import('./components/three/NeuralNetworkBackground').then(m => ({ default: m.NeuralNetworkBackground })));
+const FloatingMedicalParticles = lazy(() => import('./components/three/FloatingMedicalParticles').then(m => ({ default: m.FloatingMedicalParticles })));
+const FluidGradientBackground = lazy(() => import('./components/three/FluidGradientBackground').then(m => ({ default: m.FluidGradientBackground })));
+const MovingDNABackground = lazy(() => import('./components/three/MovingDNABackground').then(m => ({ default: m.MovingDNABackground })));
+const WebGLDisplacementTransition = lazy(() => import('./components/three/WebGLDisplacementTransition').then(m => ({ default: m.WebGLDisplacementTransition })));
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
@@ -40,26 +42,19 @@ export default function App() {
 
   const mainContainerRef = useRef<HTMLDivElement>(null);
 
-  // Enable Lenis Smooth Scrolling across the application
+  // Enable Lenis Smooth Scrolling
   useLenis();
 
-  // Enable GSAP Idle Breathing animation on all interactive glass panels
-  useGSAPBreathe(2200);
+  // Enable GSAP Idle Breathing
+  useGSAPBreathe(3000);
 
   // Toggle WCAG High Contrast body class
   const handleToggleHighContrast = () => {
-    setIsHighContrast((prev) => {
-      const next = !prev;
-      if (next) {
-        document.body.classList.add('high-contrast-mode');
-      } else {
-        document.body.classList.remove('high-contrast-mode');
-      }
-      return next;
-    });
+    setIsHighContrast((prev) => !prev);
+    document.body.classList.toggle('high-contrast');
   };
 
-  // Animated Scroll Depth Progress Bar using Framer Motion
+  // Scroll Progress Bar
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -67,36 +62,9 @@ export default function App() {
     restDelta: 0.001,
   });
 
-  // GSAP Spring-Physics Stagger animation on view change
-  useEffect(() => {
-    if (!mainContainerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Find direct child sections inside the view container
-      const sections = mainContainerRef.current?.querySelectorAll('.gsap-stagger-view > section, .gsap-stagger-view > div');
-      if (sections && sections.length > 0) {
-        gsap.fromTo(
-          sections,
-          { opacity: 0, y: 45, scale: 0.94 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.75,
-            stagger: 0.12,
-            ease: 'back.out(1.8)', // Organic spring-physics bounce entrance
-            clearProps: 'transform,opacity',
-          }
-        );
-      }
-    }, mainContainerRef);
-
-    return () => ctx.revert();
-  }, [currentTab, isTabLoading]);
-
-  const handleOpenAppointment = (deptId?: string, docId?: string) => {
+  const handleOpenAppointment = (deptId?: string, doctorId?: string) => {
     setSelectedDeptId(deptId);
-    setSelectedDoctorId(docId);
+    setSelectedDoctorId(doctorId);
     setIsAppointmentModalOpen(true);
   };
 
@@ -106,15 +74,14 @@ export default function App() {
     setCurrentTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Brief skeleton presentation to prevent layout shifts
     setTimeout(() => {
       setIsTabLoading(false);
-    }, 280);
+    }, 200);
   };
 
   return (
     <div className="min-h-screen bg-[#071120] text-slate-100 font-sans selection:bg-sky-500 selection:text-slate-950 flex flex-col relative overflow-x-hidden">
-      {/* Top Viewport Scroll Depth Progress Bar */}
+      {/* Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
         className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 via-teal-300 to-emerald-400 origin-left z-[100] shadow-md shadow-sky-500/30"
@@ -124,27 +91,21 @@ export default function App() {
       <GlobalCursorSpotlight />
       <GlobalMagneticButtons />
 
-      {/* WebGL Displacement Shader Transition Loader */}
-      <WebGLDisplacementTransition currentTab={currentTab} />
-
-      {/* Interactive GLSL Fluid Gradient Background Shader */}
-      <FluidGradientBackground />
-
-      {/* 3D Neural Particle Network Background */}
-      <NeuralNetworkBackground />
-
-      {/* 3D Floating Medical Particles Background */}
-      <FloatingMedicalParticles />
-
-      {/* 3D Moving DNA Double-Helix Background */}
-      <MovingDNABackground />
+      {/* Lazy Loaded WebGL Shaders & 3D Background Layers */}
+      <Suspense fallback={null}>
+        <WebGLDisplacementTransition currentTab={currentTab} />
+        <FluidGradientBackground />
+        <NeuralNetworkBackground />
+        <FloatingMedicalParticles />
+        <MovingDNABackground />
+      </Suspense>
 
       {/* Semi-Transparent Fixed Hospital Logo Image Watermark */}
       <BackgroundHospitalLogo />
 
       {/* Background Ambient Lighting Mesh Gradients */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[600px] h-[600px] bg-sky-600/10 rounded-full blur-[160px] animate-pulse" />
+        <div className="absolute -top-40 left-1/4 w-[600px] h-[600px] bg-sky-600/10 rounded-full blur-[160px]" />
         <div className="absolute top-1/3 -right-20 w-[500px] h-[500px] bg-teal-500/8 rounded-full blur-[140px]" />
         <div className="absolute bottom-1/4 left-10 w-[550px] h-[550px] bg-sky-600/8 rounded-full blur-[150px]" />
       </div>
@@ -158,95 +119,77 @@ export default function App() {
         onToggleHighContrast={handleToggleHighContrast}
       />
 
-      {/* Main Animated View Transition Area with GSAP Stagger Container */}
-      <main ref={mainContainerRef} className="flex-1 relative z-10">
-        <AnimatePresence mode="wait">
+      {/* Page Content View Router */}
+      <main ref={mainContainerRef} className="flex-1 relative z-10 pt-20">
+        <Suspense fallback={<FullViewSkeleton />}>
           {isTabLoading ? (
-            <motion.div
-              key="skeleton-loader"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <FullViewSkeleton type={currentTab} />
-            </motion.div>
+            <FullViewSkeleton />
           ) : (
-            <motion.div
-              key={currentTab}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="gsap-stagger-view"
-            >
+            <>
               {currentTab === 'home' && (
                 <HomeView
                   onNavigate={handleNavigate}
-                  onOpenAppointment={(deptId, docId) => handleOpenAppointment(deptId, docId)}
+                  onOpenAppointment={handleOpenAppointment}
                 />
               )}
-
               {currentTab === 'about' && (
-                <AboutView onOpenAppointment={() => handleOpenAppointment()} />
+                <AboutView
+                  onNavigate={handleNavigate}
+                  onOpenAppointment={handleOpenAppointment}
+                />
               )}
-
               {currentTab === 'health-card' && (
-                <HealthCardView onOpenAppointment={() => handleOpenAppointment()} />
+                <HealthCardView onOpenAppointment={handleOpenAppointment} />
               )}
-
-              {currentTab === 'departments' && (
-                <DepartmentsView onOpenAppointment={(deptId, docId) => handleOpenAppointment(deptId, docId)} />
+              {currentTab === 'specialties' && (
+                <DepartmentsView onOpenAppointment={handleOpenAppointment} />
               )}
-
               {currentTab === 'doctors' && (
-                <DoctorsView onOpenAppointment={(deptId, docId) => handleOpenAppointment(deptId, docId)} />
+                <DoctorsView onOpenAppointment={handleOpenAppointment} />
               )}
-
               {currentTab === 'technology' && (
-                <TechnologyView onOpenAppointment={() => handleOpenAppointment()} />
+                <TechnologyView onOpenAppointment={handleOpenAppointment} />
               )}
-
-              {currentTab === 'resources' && (
-                <PatientResourcesView onOpenAppointment={() => handleOpenAppointment()} />
+              {currentTab === 'patient-resources' && (
+                <PatientResourcesView onOpenAppointment={handleOpenAppointment} />
               )}
-
-              {currentTab === 'contact' && <ContactView />}
-            </motion.div>
+              {currentTab === 'contact' && (
+                <ContactView onOpenAppointment={handleOpenAppointment} />
+              )}
+            </>
           )}
-        </AnimatePresence>
+        </Suspense>
       </main>
 
-      {/* Persistent Floating Quick Action Rail & WhatsApp Contact Button */}
+      {/* Footer Section */}
+      <Footer onNavigate={handleNavigate} onOpenAppointment={handleOpenAppointment} />
+
+      {/* Desktop Floating Side Action Bar */}
       <FloatingSideRail
         onOpenAppointment={() => handleOpenAppointment()}
-        onToggleChatbot={() => setIsChatbotOpen(!isChatbotOpen)}
+        onToggleChatbot={() => setIsChatbotOpen((prev) => !prev)}
       />
+
+      {/* Floating 24/7 Official WhatsApp Desk Button */}
       <WhatsAppContactButton />
 
-      {/* Floating AI Care Navigator Assistant Chatbot */}
+      {/* 24/7 AI Health Assistant Drawer */}
       <FloatingAIChatbot
         isOpen={isChatbotOpen}
         onClose={() => setIsChatbotOpen(false)}
-        onOpenAppointment={() => {
-          setIsChatbotOpen(false);
-          handleOpenAppointment();
-        }}
+        onOpenAppointment={() => handleOpenAppointment()}
       />
 
-      {/* Appointment Booking Wizard Modal */}
+      {/* OPD Appointment Booking Modal */}
       <AppointmentModal
         isOpen={isAppointmentModalOpen}
         onClose={() => setIsAppointmentModalOpen(false)}
-        preSelectedDeptId={selectedDeptId}
-        preSelectedDoctorId={selectedDoctorId}
+        defaultDepartmentId={selectedDeptId}
+        defaultDoctorId={selectedDoctorId}
       />
 
-      {/* Multi-layer Footer */}
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenAppointment={() => handleOpenAppointment()}
-      />
+      {/* Initial Page Loading Overlay Animation */}
+      <PageTransitionLoader />
     </div>
   );
 }
